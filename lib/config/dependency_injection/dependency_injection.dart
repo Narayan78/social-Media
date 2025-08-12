@@ -1,0 +1,45 @@
+import 'package:get_it/get_it.dart';
+import 'package:social_media/core/network/api_service.dart';
+import 'package:social_media/features/post/data/repositories/post_repository_impl.dart';
+import 'package:social_media/features/post/domain/usecases/create_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/delete_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/get_comment_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/get_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/save_post_usecase.dart';
+
+final sl = GetIt.instance;
+
+Future<void> initDependencies() async {
+  /// Api Service
+  sl.registerLazySingleton<ApiService>(() => ApiService());
+
+  // Repositories
+  sl.registerLazySingleton<PostRepositoryImpl>(
+    () => PostRepositoryImpl(apiService: sl<ApiService>()),
+  );
+
+  // Use cases
+  sl.registerLazySingleton<GetAllPostsUseCase>(
+    () => GetAllPostsUseCase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<CreatePostUsecase>(
+    () => CreatePostUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<DeletePostUsecase>(
+    () => DeletePostUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<GetCommentUsecase>(
+    () => GetCommentUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<SavePostUsecase>(
+    () => SavePostUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<RetrievePostUsecase>(
+    () => RetrievePostUsecase(sl<PostRepositoryImpl>()),
+  );
+}
