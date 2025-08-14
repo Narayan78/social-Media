@@ -7,7 +7,8 @@ import 'package:social_media/features/post/domain/usecases/create_post_usecase.d
 import 'package:social_media/features/post/domain/usecases/delete_post_usecase.dart';
 import 'package:social_media/features/post/domain/usecases/get_comment_usecase.dart';
 import 'package:social_media/features/post/domain/usecases/get_post_usecase.dart';
-import 'package:social_media/features/post/domain/usecases/save_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/local_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/update_post_usecase.dart';
 import 'package:social_media/features/post/presentation/bloc/post_state.dart';
 
 class PostCubit extends Cubit<PostState> {
@@ -17,6 +18,9 @@ class PostCubit extends Cubit<PostState> {
   final GetCommentUsecase getCommentUsecase = sl<GetCommentUsecase>();
   final SavePostUsecase savePostUsecase = sl<SavePostUsecase>();
   final RetrievePostUsecase retrievePostUsecase = sl<RetrievePostUsecase>();
+  final UpdatePostUsecase updatePostUsecase = sl<UpdatePostUsecase>();
+  final DeleteLocalPostUsecase deleteLocalPostUsecase =
+      sl<DeleteLocalPostUsecase>();
 
   PostCubit() : super(PostIninitial());
 
@@ -81,10 +85,32 @@ class PostCubit extends Cubit<PostState> {
     }
   }
 
+  Future<void> editPost({
+    required int postId,
+    required int userId,
+    required String title,
+    required String body,
+  }) async {
+    try {
+      emit(PostCreating());
+      await updatePostUsecase.call(
+        postId: postId,
+        userId: userId,
+        title: title,
+        body: body,
+      );
+      emit(PostCreated());
+      fetchPosts();
+    } catch (e) {
+      emit(PostError(message: 'Failed to edit post: $e'));
+    }
+  }
+
   Future<void> deletePost(String postId) async {
     try {
       emit(PostDeleting());
       await deletePostUsecase.call(postId);
+      await deleteLocalPostUsecase.call(int.parse(postId));
       emit(PostDeleted(postId: postId));
       fetchPosts();
     } catch (e) {

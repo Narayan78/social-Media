@@ -1,15 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:social_media/config/routes/route_name.dart';
 import 'package:social_media/core/theme/colors.dart';
+import 'package:social_media/core/theme/text_styles.dart';
 import 'package:social_media/core/utils/form_validation.dart';
 import 'package:social_media/core/widgets/custom_button.dart';
 import 'package:social_media/core/widgets/custom_error_widget.dart';
 import 'package:social_media/core/widgets/custom_textfield.dart';
 import 'package:social_media/core/widgets/dialog_message.dart';
+import 'package:social_media/features/post/domain/entities/post_entity.dart';
 import 'package:social_media/features/post/presentation/bloc/post_cubit.dart';
 import 'package:social_media/features/post/presentation/bloc/post_state.dart';
 
 class CreatePostScreen extends StatelessWidget {
+  final bool? isEdit;
+  final PostEntity? post;
   // Controllers for the text fields
   final TextEditingController titleController = TextEditingController();
   final TextEditingController contentController = TextEditingController();
@@ -18,16 +23,19 @@ class CreatePostScreen extends StatelessWidget {
   final GlobalKey<FormState> titleFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> contentFormKey = GlobalKey<FormState>();
 
-  CreatePostScreen({super.key});
+  CreatePostScreen({super.key, this.isEdit = false, this.post});
 
   @override
   Widget build(BuildContext context) {
+    titleController.text = post?.title ?? '';
+    contentController.text = post?.body ?? '';
     return Scaffold(
       backgroundColor: AppColor.neutralWhite,
       appBar: AppBar(
+        iconTheme: IconThemeData(color: Colors.white, size: 18),
         title: Text(
-          'Create Post',
-          style: TextStyle(color: Colors.white, fontSize: 20),
+          isEdit != null && isEdit == true ? "Update Post" : "Create Post",
+          style: AppTextStyles.h3Medium.copyWith(color: Colors.white),
         ),
         backgroundColor: AppColor.primary,
         foregroundColor: Colors.white,
@@ -37,10 +45,16 @@ class CreatePostScreen extends StatelessWidget {
           if (state is PostCreated) {
             SuccessDialog.show(
               context,
-              title: "Post Created",
-              message: "Post created successfully",
-              onPressed: () {
-                Navigator.pop(context); // Close the dialog
+              title:
+                  isEdit != null && isEdit == true
+                      ? "Post Updated"
+                      : "Post Created",
+              message:
+                  isEdit != null && isEdit == true
+                      ? "Post Updated Successfully"
+                      : "Post created successfully",
+              onButtonPressed: () {
+                Navigator.pushNamed(context, RouteName.home);
               },
             );
           }
@@ -52,8 +66,22 @@ class CreatePostScreen extends StatelessWidget {
               return buildErrorState(context, state.message);
             }
             if (state is PostCreating) {
-              return Center(
-                child: CircularProgressIndicator(color: AppColor.primary),
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(width: double.infinity),
+                  CircularProgressIndicator(color: AppColor.primary),
+                  const SizedBox(height: 10),
+                  isEdit != null && isEdit == true
+                      ? Text(
+                        "Updating Post...",
+                        style: AppTextStyles.h3Medium.copyWith(
+                          color: AppColor.neutralGreyMedium,
+                        ),
+                      )
+                      : Text("Creating Post...", style: AppTextStyles.h3Medium),
+                ],
               );
             }
             return Padding(
@@ -63,6 +91,7 @@ class CreatePostScreen extends StatelessWidget {
                   Form(
                     key: titleFormKey,
                     child: customTextField(
+                      maxLines: 2,
                       onChanged: (value) {
                         titleFormKey.currentState!.validate();
                       },
@@ -94,10 +123,17 @@ class CreatePostScreen extends StatelessWidget {
                     onPressed: () async {
                       if (titleFormKey.currentState!.validate() &&
                           contentFormKey.currentState!.validate()) {
-                        await context.read<PostCubit>().createPost(
-                          body: contentController.text,
-                          title: titleController.text,
-                        );
+                        isEdit != null && isEdit == true
+                            ? await context.read<PostCubit>().editPost(
+                              postId: post!.id,
+                              userId: post!.userId,
+                              title: titleController.text,
+                              body: contentController.text,
+                            )
+                            : await context.read<PostCubit>().createPost(
+                              body: contentController.text,
+                              title: titleController.text,
+                            );
 
                         if (state is PostCreated) {
                         } else if (state is PostError) {
@@ -105,7 +141,10 @@ class CreatePostScreen extends StatelessWidget {
                         }
                       }
                     },
-                    text: "Create Post",
+                    text:
+                        isEdit != null && isEdit == true
+                            ? "Update Post"
+                            : "Create Post",
                   ),
                 ],
               ),

@@ -6,16 +6,16 @@ class UpdatePostUsecase {
   UpdatePostUsecase(this.postRepository);
 
   Future<void> call({
-    required String userId,
+    required int postId,
+    required int userId,
     required String title,
     required String body,
-    // String? imageUrl,
   }) async {
     await postRepository.updatePost(
-      postId: userId,
+      userId: userId,
       title: title,
       body: body,
-      // imageUrl: imageUrl,
+      postId: postId,
     );
   }
 }

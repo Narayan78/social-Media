@@ -15,15 +15,17 @@ abstract class PostRepository {
   });
 
   Future<void> updatePost({
-    required String postId,
+    required int postId,
     required String title,
     required String body,
-    String? imageUrl,
+    required int userId,
   });
+
+  Future<void> savePost(List<PostEntity> post);
 
   Future<void> deletePost(String postId);
 
-  Future<void> savePost(List<PostEntity> post);
+  Future<void> deleteLocalPost(int postId);
 
   // needs to be implemented
   Future<List<PostEntity>> getSavedPosts();

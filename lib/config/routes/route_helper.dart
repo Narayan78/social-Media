@@ -11,7 +11,14 @@ class RouteGenerator {
         return MaterialPageRoute(builder: (_) => PostPage());
 
       case RouteName.createPostScreen:
-        return MaterialPageRoute(builder: (_) => CreatePostScreen());
+        final args = settings.arguments as Map<String, dynamic>?;
+        return MaterialPageRoute(
+          builder:
+              (_) => CreatePostScreen(
+                isEdit: args?['isEdit'] ?? false,
+                post: args?['post'],
+              ),
+        );
 
       default:
         return MaterialPageRoute(builder: (_) => ErrorScreen());

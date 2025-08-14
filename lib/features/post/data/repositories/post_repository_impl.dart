@@ -45,17 +45,17 @@ class PostRepositoryImpl extends PostRepository {
 
   @override
   Future<void> updatePost({
-    required String postId,
+    required int postId,
+    required int userId,
     required String title,
     required String body,
-    String? imageUrl,
   }) async {
     try {
-      final requestBody = {
+      final requestBody = jsonEncode({
         'title': title,
         'body': body,
-        if (imageUrl != null) 'imageUrl': imageUrl,
-      };
+        'userId': userId,
+      });
       await apiService.put('/posts/$postId', data: requestBody);
     } catch (e) {
       throw Exception('Failed to update post: $e');
@@ -69,6 +69,17 @@ class PostRepositoryImpl extends PostRepository {
       debugPrint('Delete response: ${response.statusCode}');
     } catch (e) {
       throw Exception('Failed to delete post: $e');
+    }
+  }
+
+  @override
+  Future<void> deleteLocalPost(int postId) async {
+    try {
+      final db = await database;
+      await db.delete('posts', where: 'id = ?', whereArgs: [postId]);
+      debugPrint('Post with id $postId deleted successfully');
+    } catch (e) {
+      throw Exception('Failed to delete local post: $e');
     }
   }
 

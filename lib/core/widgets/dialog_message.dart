@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:social_media/core/theme/colors.dart';
+import 'package:social_media/core/widgets/custom_button.dart';
 
 class SuccessDialog {
   static Future<void> show(
@@ -7,7 +8,7 @@ class SuccessDialog {
     String title = "Success!",
     required String message,
     String buttonText = "OK",
-    VoidCallback? onPressed,
+    Function? onButtonPressed,
   }) {
     return showDialog(
       barrierColor: Colors.transparent.withValues(alpha: 0.78),
@@ -24,10 +25,10 @@ class SuccessDialog {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: AppColor.primary,
+                    color: AppColor.information,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.check, color: Colors.white, size: 32),
+                  child: const Icon(Icons.check, color: Colors.white, size: 35),
                 ),
                 const SizedBox(height: 24),
                 Text(
@@ -44,23 +45,14 @@ class SuccessDialog {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      onPressed;
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColor.primary,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                    ),
-                    child: Text(buttonText),
-                  ),
+
+                customButton(
+                  text: "Ok",
+                  onPressed:
+                      onButtonPressed ??
+                      () {
+                        Navigator.of(context).pop();
+                      },
                 ),
               ],
             ),

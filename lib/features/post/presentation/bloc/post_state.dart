@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:equatable/equatable.dart';
 import 'package:social_media/features/post/domain/entities/post_entity.dart';
 

@@ -5,7 +5,8 @@ import 'package:social_media/features/post/domain/usecases/create_post_usecase.d
 import 'package:social_media/features/post/domain/usecases/delete_post_usecase.dart';
 import 'package:social_media/features/post/domain/usecases/get_comment_usecase.dart';
 import 'package:social_media/features/post/domain/usecases/get_post_usecase.dart';
-import 'package:social_media/features/post/domain/usecases/save_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/local_post_usecase.dart';
+import 'package:social_media/features/post/domain/usecases/update_post_usecase.dart';
 
 final sl = GetIt.instance;
 
@@ -41,5 +42,13 @@ Future<void> initDependencies() async {
 
   sl.registerLazySingleton<RetrievePostUsecase>(
     () => RetrievePostUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<UpdatePostUsecase>(
+    () => UpdatePostUsecase(sl<PostRepositoryImpl>()),
+  );
+
+  sl.registerLazySingleton<DeleteLocalPostUsecase>(
+    () => DeleteLocalPostUsecase(sl<PostRepositoryImpl>()),
   );
 }
