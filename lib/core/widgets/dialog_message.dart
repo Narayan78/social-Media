@@ -1,4 +1,3 @@
-// Method 3: Modal Dialog
 import 'package:flutter/material.dart';
 import 'package:social_media/core/theme/colors.dart';
 
@@ -50,7 +49,7 @@ class SuccessDialog {
                   child: ElevatedButton(
                     onPressed: () {
                       Navigator.of(context).pop();
-                      onPressed?.call();
+                      onPressed;
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColor.primary,

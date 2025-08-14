@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:social_media/features/post/domain/entities/post_entity.dart';
 
@@ -16,10 +18,10 @@ class PostLoading extends PostState {}
 /// For state when a post is being created
 class PostLoaded extends PostState {
   final List<PostEntity> posts;
-  final int currentPage;
+  int currentPage;
   final bool isFromLocalStorage;
 
-  const PostLoaded({
+  PostLoaded({
     required this.posts,
     this.currentPage = 0,
     this.isFromLocalStorage = false,

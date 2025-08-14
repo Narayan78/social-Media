@@ -15,8 +15,28 @@ import 'package:social_media/features/post/presentation/widgets/empty_post_widge
 import 'package:social_media/features/post/presentation/widgets/show_comment_list.dart';
 import 'package:social_media/features/post/presentation/widgets/show_post_details.dart';
 
-class PostPage extends StatelessWidget {
+class PostPage extends StatefulWidget {
   const PostPage({super.key});
+
+  @override
+  State<PostPage> createState() => _PostPageState();
+}
+
+class _PostPageState extends State<PostPage> {
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  initState() {
+    super.initState();
+    scrollController.addListener(() {
+      if (scrollController.position.pixels ==
+          scrollController.position.maxScrollExtent) {
+        context.read<PostCubit>().fetchNextPage(
+          ((context.read<PostCubit>().state) as PostLoaded).currentPage + 1,
+        );
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -98,40 +118,103 @@ class PostPage extends StatelessWidget {
                   children: [
                     Expanded(
                       child: ListView.builder(
+                        controller: scrollController,
                         shrinkWrap: true,
                         padding: const EdgeInsets.all(16),
-                        itemCount: 10,
+                        itemCount:
+                            (state.currentPage + 1) * 10 > state.posts.length
+                                ? state.posts.length
+                                : (state.currentPage + 1) * 10,
                         itemBuilder: (context, index) {
                           index = index + state.currentPage * 10;
+                          debugPrint(
+                            "Check length :  ${(state.currentPage + 1) * 10 >= state.posts.length}",
+                          );
                           final PostEntity post = state.posts[index];
                           return Slidable(
                             key: ValueKey(post.id),
                             endActionPane: ActionPane(
+                              extentRatio: 0.15,
                               motion: const ScrollMotion(),
                               children: [
-                                SlidableAction(
-                                  onPressed: (context) {
-                                    // Handle delete action
-                                    context.read<PostCubit>().deletePost(
-                                      post.id.toString(),
-                                    );
-                                  },
-                                  borderRadius: BorderRadius.only(),
-                                  backgroundColor: AppColor.danger,
-                                  foregroundColor: AppColor.neutralWhite,
-                                  icon: Icons.delete,
-                                  label: 'Delete',
-                                ),
-                                SlidableAction(
-                                  onPressed: (context) {},
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(12),
-                                    bottomRight: Radius.circular(12),
-                                  ),
-                                  backgroundColor: AppColor.information,
-                                  foregroundColor: AppColor.neutralWhite,
-                                  icon: Icons.edit,
-                                  label: 'edit',
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.end,
+                                  children: [
+                                    Expanded(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: AppColor.information,
+                                          borderRadius: BorderRadius.only(
+                                            topRight: Radius.circular(12),
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            IconButton(
+                                              onPressed: () {},
+                                              icon: Icon(
+                                                Icons.edit,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+                                            Text(
+                                              'Edit',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          color: const Color.fromARGB(
+                                            255,
+                                            230,
+                                            51,
+                                            38,
+                                          ),
+                                          borderRadius: BorderRadius.only(
+                                            bottomRight: Radius.circular(12),
+                                          ),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            IconButton(
+                                              onPressed: () {
+                                                context
+                                                    .read<PostCubit>()
+                                                    .deletePost(
+                                                      post.id.toString(),
+                                                    );
+                                              },
+                                              icon: Icon(
+                                                Icons.delete,
+                                                color: Colors.white,
+                                              ),
+                                            ),
+
+                                            Text(
+                                              'Delete',
+                                              style: TextStyle(
+                                                color: Colors.white,
+                                                fontSize: 12,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+
+                                    SizedBox(height: 12),
+                                  ],
                                 ),
                               ],
                             ),
@@ -140,113 +223,113 @@ class PostPage extends StatelessWidget {
                         },
                       ),
                     ),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        // Previous button
-                        IconButton(
-                          onPressed:
-                              state.currentPage > 0
-                                  ? () {
-                                    context.read<PostCubit>().fetchNextPage(
-                                      state.currentPage - 1,
-                                    );
-                                  }
-                                  : null,
-                          icon: Icon(
-                            Icons.arrow_back_ios,
-                            size: 20,
-                            color:
-                                state.currentPage > 0
-                                    ? AppColor.primary
-                                    : Colors.grey,
-                          ),
-                        ),
+                    // Row(
+                    //   mainAxisAlignment: MainAxisAlignment.center,
+                    //   children: [
+                    //     // Previous button
+                    //     IconButton(
+                    //       onPressed:
+                    //           state.currentPage > 0
+                    //               ? () {
+                    //                 context.read<PostCubit>().fetchNextPage(
+                    //                   state.currentPage - 1,
+                    //                 );
+                    //               }
+                    //               : null,
+                    //       icon: Icon(
+                    //         Icons.arrow_back_ios,
+                    //         size: 20,
+                    //         color:
+                    //             state.currentPage > 0
+                    //                 ? AppColor.primary
+                    //                 : Colors.grey,
+                    //       ),
+                    //     ),
 
-                        SizedBox(
-                          width: MediaQuery.of(context).size.width * 0.34,
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            child: Row(
-                              children: [
-                                ...List.generate(10, (index) {
-                                  final currentPage = state.currentPage;
-                                  final bool isCurrentPage =
-                                      index == currentPage;
-                                  return Container(
-                                    margin: EdgeInsets.symmetric(horizontal: 4),
-                                    child: InkWell(
-                                      onTap: () {
-                                        context.read<PostCubit>().fetchNextPage(
-                                          index,
-                                        );
-                                      },
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color:
-                                              isCurrentPage
-                                                  ? AppColor.primary
-                                                  : Colors.transparent,
-                                          borderRadius: BorderRadius.circular(
-                                            8,
-                                          ),
-                                          border: Border.all(
-                                            color:
-                                                isCurrentPage
-                                                    ? AppColor.primary
-                                                    : Colors.grey.shade300,
-                                            width: 1,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          '${index + 1}',
-                                          style: TextStyle(
-                                            color:
-                                                isCurrentPage
-                                                    ? Colors.white
-                                                    : AppColor.primary,
-                                            fontWeight:
-                                                isCurrentPage
-                                                    ? FontWeight.bold
-                                                    : FontWeight.normal,
-                                            fontSize: 14,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }),
-                              ],
-                            ),
-                          ),
-                        ),
+                    //     SizedBox(
+                    //       width: MediaQuery.of(context).size.width * 0.34,
+                    //       child: SingleChildScrollView(
+                    //         scrollDirection: Axis.horizontal,
+                    //         child: Row(
+                    //           children: [
+                    //             ...List.generate(10, (index) {
+                    //               final currentPage = state.currentPage;
+                    //               final bool isCurrentPage =
+                    //                   index == currentPage;
+                    //               return Container(
+                    //                 margin: EdgeInsets.symmetric(horizontal: 4),
+                    //                 child: InkWell(
+                    //                   onTap: () {
+                    //                     context.read<PostCubit>().fetchNextPage(
+                    //                       index,
+                    //                     );
+                    //                   },
+                    //                   borderRadius: BorderRadius.circular(8),
+                    //                   child: Container(
+                    //                     padding: EdgeInsets.symmetric(
+                    //                       horizontal: 8,
+                    //                       vertical: 5,
+                    //                     ),
+                    //                     decoration: BoxDecoration(
+                    //                       color:
+                    //                           isCurrentPage
+                    //                               ? AppColor.primary
+                    //                               : Colors.transparent,
+                    //                       borderRadius: BorderRadius.circular(
+                    //                         8,
+                    //                       ),
+                    //                       border: Border.all(
+                    //                         color:
+                    //                             isCurrentPage
+                    //                                 ? AppColor.primary
+                    //                                 : Colors.grey.shade300,
+                    //                         width: 1,
+                    //                       ),
+                    //                     ),
+                    //                     child: Text(
+                    //                       '${index + 1}',
+                    //                       style: TextStyle(
+                    //                         color:
+                    //                             isCurrentPage
+                    //                                 ? Colors.white
+                    //                                 : AppColor.primary,
+                    //                         fontWeight:
+                    //                             isCurrentPage
+                    //                                 ? FontWeight.bold
+                    //                                 : FontWeight.normal,
+                    //                         fontSize: 14,
+                    //                       ),
+                    //                     ),
+                    //                   ),
+                    //                 ),
+                    //               );
+                    //             }),
+                    //           ],
+                    //         ),
+                    //       ),
+                    //     ),
 
-                        // Next button
-                        IconButton(
-                          onPressed:
-                              state.currentPage < 9
-                                  ? () {
-                                    context.read<PostCubit>().fetchNextPage(
-                                      state.currentPage + 1,
-                                    );
-                                  }
-                                  : null,
-                          icon: Icon(
-                            size: 20,
-                            Icons.arrow_forward_ios,
-                            color:
-                                state.currentPage < 9
-                                    ? AppColor.primary
-                                    : Colors.grey,
-                          ),
-                        ),
-                      ],
-                    ),
+                    //     // Next button
+                    //     IconButton(
+                    //       onPressed:
+                    //           state.currentPage < 9
+                    //               ? () {
+                    //                 context.read<PostCubit>().fetchNextPage(
+                    //                   state.currentPage + 1,
+                    //                 );
+                    //               }
+                    //               : null,
+                    //       icon: Icon(
+                    //         size: 20,
+                    //         Icons.arrow_forward_ios,
+                    //         color:
+                    //             state.currentPage < 9
+                    //                 ? AppColor.primary
+                    //                 : Colors.grey,
+                    //       ),
+                    //     ),
+                    //   ],
+                    // ),
                     SizedBox(height: 5),
                   ],
                 ),

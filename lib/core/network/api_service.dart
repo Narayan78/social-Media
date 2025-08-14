@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:social_media/config/constants/app_constants.dart';
 
 class ApiService {
   final Dio _dio;
@@ -6,9 +7,9 @@ class ApiService {
   ApiService()
     : _dio = Dio(
         BaseOptions(
-          baseUrl: "https://jsonplaceholder.typicode.com/",
-          connectTimeout: const Duration(seconds: 10),
-          receiveTimeout: const Duration(seconds: 10),
+          baseUrl: AppConstants.apiBaseUrl,
+          connectTimeout: AppConstants.connectTimeout,
+          receiveTimeout: AppConstants.receiveTimeout,
           headers: {'Content-Type': 'application/json'},
         ),
       );
