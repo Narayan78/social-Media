@@ -27,8 +27,10 @@ class CreatePostScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    titleController.text = post?.title ?? '';
-    contentController.text = post?.body ?? '';
+    titleController.text =
+        isEdit != null && isEdit == true ? post?.title ?? '' : '';
+    contentController.text =
+        isEdit != null && isEdit == true ? post?.body ?? '' : '';
     return Scaffold(
       backgroundColor: AppColor.neutralWhite,
       appBar: AppBar(

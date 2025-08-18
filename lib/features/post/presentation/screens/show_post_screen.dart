@@ -138,96 +138,99 @@ class _PostPageState extends State<PostPage> {
                             key: ValueKey(post.id),
                             closeOnScroll: true,
                             endActionPane: ActionPane(
-                              extentRatio: 0.15,
+                              extentRatio: 0.2,
                               motion: const ScrollMotion(),
                               children: [
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     Expanded(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: AppColor.information,
-                                          borderRadius: BorderRadius.only(
-                                            topRight: Radius.circular(12),
+                                      child: InkWell(
+                                        onTap: () {
+                                          Navigator.pushNamed(
+                                            context,
+                                            RouteName.createPostScreen,
+                                            arguments: {
+                                              'post': post,
+                                              'isEdit': true,
+                                            },
+                                          );
+                                        },
+                                        child: Container(
+                                          width: 60,
+                                          decoration: BoxDecoration(
+                                            color: AppColor.information,
+                                            borderRadius: BorderRadius.only(
+                                              topRight: Radius.circular(12),
+                                            ),
                                           ),
-                                        ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            IconButton(
-                                              onPressed: () {
-                                                Navigator.pushNamed(
-                                                  context,
-                                                  RouteName.createPostScreen,
-                                                  arguments: {
-                                                    'post': post,
-                                                    'isEdit': true,
-                                                  },
-                                                );
-                                              },
-                                              icon: Icon(
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
                                                 Icons.edit,
                                                 color: Colors.white,
                                               ),
-                                            ),
-                                            Text(
-                                              'Edit',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
+
+                                              Text(
+                                                'Edit',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),
                                     Expanded(
-                                      child: Container(
-                                        decoration: BoxDecoration(
-                                          color: const Color.fromARGB(
-                                            255,
-                                            230,
-                                            51,
-                                            38,
+                                      child: InkWell(
+                                        onTap: () {
+                                          Slidable.of(context)?.close();
+                                          showDeleteConfirmationDialog(
+                                            context,
+                                            () {
+                                              context
+                                                  .read<PostCubit>()
+                                                  .deletePost(
+                                                    post.id.toString(),
+                                                  );
+                                            },
+                                          );
+                                        },
+                                        child: Container(
+                                          width: 60,
+                                          decoration: BoxDecoration(
+                                            color: const Color.fromARGB(
+                                              255,
+                                              230,
+                                              51,
+                                              38,
+                                            ),
+                                            borderRadius: BorderRadius.only(
+                                              bottomRight: Radius.circular(12),
+                                            ),
                                           ),
-                                          borderRadius: BorderRadius.only(
-                                            bottomRight: Radius.circular(12),
-                                          ),
-                                        ),
-                                        child: Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            IconButton(
-                                              onPressed: () {
-                                                Slidable.of(context)?.close();
-                                                showDeleteConfirmationDialog(
-                                                  context,
-                                                  () {
-                                                    context
-                                                        .read<PostCubit>()
-                                                        .deletePost(
-                                                          post.id.toString(),
-                                                        );
-                                                  },
-                                                );
-                                              },
-                                              icon: Icon(
+                                          child: Column(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Icon(
                                                 Icons.delete,
                                                 color: Colors.white,
                                               ),
-                                            ),
 
-                                            Text(
-                                              'Delete',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 12,
+                                              Text(
+                                                'Delete',
+                                                style: TextStyle(
+                                                  color: Colors.white,
+                                                  fontSize: 12,
+                                                ),
                                               ),
-                                            ),
-                                          ],
+                                            ],
+                                          ),
                                         ),
                                       ),
                                     ),

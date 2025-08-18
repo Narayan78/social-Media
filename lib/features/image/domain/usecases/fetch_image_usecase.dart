@@ -1,3 +1,4 @@
+import 'package:social_media/features/image/domain/entities/pixabay_image_entity.dart';
 import 'package:social_media/features/image/domain/repositories/fetch_image_repo.dart';
 
 class FetchImagesUsecase {
@@ -5,7 +6,7 @@ class FetchImagesUsecase {
 
   FetchImagesUsecase(this.fetchImageRepository);
 
-  Future<String> call(String searchQuery) {
+  Future<PixabayImageEntity> call(String searchQuery) {
     return fetchImageRepository.fetchImages(searchQuery);
   }
 }
